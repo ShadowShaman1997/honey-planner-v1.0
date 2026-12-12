@@ -7,7 +7,7 @@ on:
 
 env:
   JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
-  PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:${{ github.workspace }}/cmdline-tools/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 jobs:
   build:
@@ -34,25 +34,38 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
+          pip install https://github.com
+          pip install cython==0.29.36 virtualenv
 
-      - name: Pre-install stable Android SDK Build-Tools
+      - name: Cache global Buildozer directory (SDK/NDK)
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: ${{ runner.os }}-global-buildozer-v1-${{ hashFiles('buildozer.spec') }}
+
+      - name: Pre-install Android SDK Build-Tools
         run: |
           mkdir -p ~/.buildozer/android/platform/android-sdk
-          cp -r /usr/local/lib/android/sdk/* ~/.buildozer/android/platform/android-sdk/ || true
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager \
-            --sdk_root=$HOME/.buildozer/android/platform/android-sdk \
-            "build-tools;34.0.0" "platforms;android-33"
+          cp -rn /usr/local/lib/android/sdk/* ~/.buildozer/android/platform/android-sdk/ || true
+          
+          # Создаем симлинк для совместимости со старыми путями
+          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
+          ln -sf ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager \
+                 ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
 
-      - name: Cache Buildozer directory
+          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager \
+            --sdk_root=$HOME/.buildozer/android/platform/android-sdk \
+            "build-tools;33.0.2" "platforms;android-33"
+
+      - name: Cache local Buildozer directory
         uses: actions/cache@v4
         with:
           path: .buildozer
-          key: ${{ runner.os }}-buildozer-v2-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-local-buildozer-v1-${{ hashFiles('buildozer.spec') }}
 
       - name: Build APK
         run: |
-          yes | buildozer android debug
+          buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
