@@ -29,9 +29,9 @@ jobs:
             build-essential git zip unzip \
             autoconf libtool pkg-config zlib1g-dev libncurses5-dev \
             libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev \
-            automake python3-pip
+            automake python3-pip libltdl-dev
 
-      - name: Install Buildozer and Cython
+      - name: Install Buildozer and pin Cython
         run: |
           pip install --upgrade pip
           HOST="github.com"
@@ -39,13 +39,17 @@ jobs:
           git clone --depth 1 "https://${HOST}/${REPO}"
           pip install ./buildozer
           rm -rf ./buildozer
+          
+          # Жестко фиксируем Cython 0.29.36 для всей сборки
+          echo "Cython==0.29.36" > /tmp/constraints.txt
+          echo "PIP_CONSTRAINT=/tmp/constraints.txt" >> $GITHUB_ENV
           pip install cython==0.29.36 virtualenv
 
       - name: Cache global Buildozer directory (SDK/NDK)
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ${{ runner.os }}-global-buildozer-v1-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-global-buildozer-v2-${{ hashFiles('buildozer.spec') }}
 
       - name: Pre-install Android SDK Build-Tools
         run: |
@@ -64,7 +68,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .buildozer
-          key: ${{ runner.os }}-local-buildozer-v1-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-local-buildozer-v2-${{ hashFiles('buildozer.spec') }}
 
       - name: Build APK
         run: |
