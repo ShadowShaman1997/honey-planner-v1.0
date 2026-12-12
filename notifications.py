@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 from kivy.utils import platform
 
 try:
@@ -104,8 +104,7 @@ def check_upcoming_events(storage):
     if alerts:
         send_instant_notification(
             "Напоминание планера",
-            "
-".join(alerts[:3])
+            "\n".join(alerts[:3])
         )
     return alerts
 
