@@ -34,22 +34,15 @@ jobs:
       - name: Install Buildozer and pin Cython
         run: |
           pip install --upgrade pip
-          HOST="github.com"
-          REPO="kivy/buildozer.git"
-          git clone --depth 1 "https://${HOST}/${REPO}"
-          pip install ./buildozer
-          rm -rf ./buildozer
-          
-          # Жестко фиксируем Cython 0.29.36 для всей сборки
           echo "Cython==0.29.36" > /tmp/constraints.txt
           echo "PIP_CONSTRAINT=/tmp/constraints.txt" >> $GITHUB_ENV
-          pip install cython==0.29.36 virtualenv
+          pip install buildozer==1.5.0 cython==0.29.36 virtualenv
 
       - name: Cache global Buildozer directory (SDK/NDK)
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ${{ runner.os }}-global-buildozer-v2-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-global-buildozer-v3-${{ hashFiles('buildozer.spec') }}
 
       - name: Pre-install Android SDK Build-Tools
         run: |
@@ -62,13 +55,13 @@ jobs:
 
           yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager \
             --sdk_root=$HOME/.buildozer/android/platform/android-sdk \
-            "build-tools;33.0.2" "platforms;android-33"
+            "build-tools;33.0.2" "platforms;android-33" || true
 
       - name: Cache local Buildozer directory
         uses: actions/cache@v4
         with:
           path: .buildozer
-          key: ${{ runner.os }}-local-buildozer-v2-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-local-buildozer-v3-${{ hashFiles('buildozer.spec') }}
 
       - name: Build APK
         run: |
