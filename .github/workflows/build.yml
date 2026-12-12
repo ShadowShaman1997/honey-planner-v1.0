@@ -34,7 +34,7 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip
-          pip install https://github.com
+          pip install git+https://github.com
           pip install cython==0.29.36 virtualenv
 
       - name: Cache global Buildozer directory (SDK/NDK)
