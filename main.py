@@ -30,7 +30,7 @@ MONTH_NAMES_RU = [
     "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
 ]
 
-POPULAR_EMOJIS = ["🎾", "🎭", "☕", "🧭", "🎨", "🎬", "🍽️", "🏔️", "🚲", "🎲", "spa", "🏖️", "🎸", "🚀", "🍷", "❄️"]
+POPULAR_EMOJIS = ["🎾", "🎭", "☕", "🧭", "🎨", "🎬", "🍽️", "🏔️", "🚲", "🎲", "🧖", "🏖️", "🎸", "🚀", "🍷", "❄️"]
 PRESET_COLORS = ["#FF7A00", "#8A2BE2", "#2ECC71", "#00B4D8", "#E74C3C", "#F1C40F", "#E84393", "#1ABC9C"]
 
 
@@ -159,9 +159,16 @@ class CalendarScreen(Screen):
             self.btn_export_mode.text = "Экспорт дней"
             self.btn_export_mode.background_color = get_color_from_hex("#2A2E3B")
             if dates:
-                export_file = os.path.join(os.path.dirname(self.storage.filepath), "shared_plan.json")
+                if platform == "android":
+                    from jnius import autoclass
+                    PythonActivity = autoclass("org.kivy.android.PythonActivity")
+                    cache_dir = PythonActivity.mActivity.getExternalCacheDir().getAbsolutePath()
+                    export_file = os.path.join(cache_dir, "shared_plan.json")
+                else:
+                    export_file = os.path.join(os.path.dirname(self.storage.filepath), "shared_plan.json")
                 self.storage.export_selected_dates(dates, export_file)
                 share_file_android(export_file)
+
 
     def _on_export_count_change(self, instance, val):
         if self.cal_grid.export_selection_mode:
