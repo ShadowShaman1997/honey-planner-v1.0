@@ -16,7 +16,8 @@ android.build_tools = 33.0.2
 android.accept_sdk_license = True
 android.archs = arm64-v8a
 android.allow_backup = True
+p4a.branch = v2024.01.21
 
 [buildozer]
-log_level = 2
+log_level = 1
 warn_on_root = 0
