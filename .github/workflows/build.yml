@@ -34,7 +34,11 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip
-          pip install git+https://github.com
+          HOST="github.com"
+          REPO="kivy/buildozer.git"
+          git clone --depth 1 "https://${HOST}/${REPO}"
+          pip install ./buildozer
+          rm -rf ./buildozer
           pip install cython==0.29.36 virtualenv
 
       - name: Cache global Buildozer directory (SDK/NDK)
@@ -48,7 +52,6 @@ jobs:
           mkdir -p ~/.buildozer/android/platform/android-sdk
           cp -rn /usr/local/lib/android/sdk/* ~/.buildozer/android/platform/android-sdk/ || true
           
-          # Создаем симлинк для совместимости со старыми путями
           mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
           ln -sf ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager \
                  ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
