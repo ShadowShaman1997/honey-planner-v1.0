@@ -4,7 +4,7 @@ from datetime import datetime
 from kivy.uix.widget import Widget
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
-from kivy.graphics import Color, Mesh, Line, Ellipse
+from kivy.graphics import Color, Triangle, Line, Ellipse
 from kivy.properties import (
     StringProperty, ListProperty, NumericProperty, BooleanProperty, ObjectProperty
 )
@@ -105,12 +105,6 @@ class HexTile(Widget):
         cx, cy = self.center_x, self.center_y
         verts = get_hex_vertices(cx, cy, self.radius - dp(1.5), pointy_top=True)
 
-        # Формируем треугольный веер для Mesh
-        mesh_verts = [cx, cy, 0, 0]
-        for vx, vy in verts:
-            mesh_verts.extend([vx, vy, 0, 0])
-        indices = [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 1]
-
         bg = list(self.fill_color)
         if self.is_blocked:
             bg = [0.22, 0.22, 0.24, 0.45]
@@ -131,9 +125,13 @@ class HexTile(Widget):
 
         with self.canvas.before:
             Color(*bg)
-            Mesh(vertices=mesh_verts, indices=indices, mode="triangles")
+            for i in range(6):
+                v1 = verts[i]
+                v2 = verts[(i + 1) % 6]
+                Triangle(points=[cx, cy, v1[0], v1[1], v2[0], v2[1]])
+
             Color(*brd)
-            Line(points=line_pts, width=b_width)
+            Line(points=line_pts, width=b_width, close=True)
 
             # Точки запланированных дел (мои - снизу)
             if self.dot_colors:
