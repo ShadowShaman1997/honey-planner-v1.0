@@ -1,11 +1,9 @@
 import math
 import calendar
-from datetime import date, datetime
+from datetime import datetime
 from kivy.uix.widget import Widget
 from kivy.uix.floatlayout import FloatLayout
-from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
-from kivy.uix.button import Button
 from kivy.graphics import Color, Mesh, Line, Ellipse
 from kivy.properties import (
     StringProperty, ListProperty, NumericProperty, BooleanProperty, ObjectProperty
