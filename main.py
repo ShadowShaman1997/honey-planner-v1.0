@@ -175,8 +175,7 @@ class CalendarScreen(Screen):
     def open_import_popup(self, *args):
         box = BoxLayout(orientation="vertical", padding=dp(10), spacing=dp(8))
         box.add_widget(Label(
-            text="Укажите путь к полученному файлу shared_plan.json
-(например, из папки Download):",
+            text="Укажите путь к полученному файлу shared_plan.json\n(например, из папки Download):",
             size_hint_y=None, height=dp(48), halign="center"
         ))
         default_dl = "/sdcard/Download/shared_plan.json" if platform == "android" else "shared_plan.json"
@@ -375,9 +374,7 @@ class DayScreen(Screen):
     def open_reminder_popup(self, item):
         box = BoxLayout(orientation="vertical", padding=dp(10), spacing=dp(8))
         box.add_widget(Label(
-            text=f"Напомнить забронировать:
-«{item['title']}»
-За сколько дней до {self.current_date}?",
+            text=f"Напомнить забронировать:\n«{item['title']}»\nЗа сколько дней до {self.current_date}?",
             halign="center"
         ))
         days_input = TextInput(text="2", input_filter="int", multiline=False, size_hint_y=None, height=dp(40))
