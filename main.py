@@ -53,9 +53,12 @@ class StyledButton(Button):
     def __init__(self, bg_hex="#2A2E3B", **kwargs):
         super().__init__(**kwargs)
         self.background_normal = ""
+        self.background_down = ""
+        self.border = (0, 0, 0, 0)
         self.background_color = get_color_from_hex(bg_hex)
         self.color = (1, 1, 1, 1)
         self.bold = True
+
 
 
 class CalendarScreen(Screen):
