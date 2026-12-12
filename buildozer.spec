@@ -1,5 +1,5 @@
 [app]
-title = Соты для пары
+title = Наш ритм
 package.name = honeyplanner
 package.domain = org.couple.planner
 source.dir = .
